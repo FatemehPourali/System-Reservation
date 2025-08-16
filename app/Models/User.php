@@ -3,14 +3,43 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Milito\QueryFilter\Contracts\QueryFilterContract;
+use Milito\QueryFilter\QueryFilterScope;
 
-class User extends Authenticatable
+/**
+ * Class User
+ *
+ * @property-read int $id
+ * @property string   $name
+ * @property string   $email
+ * @property string   $password
+ * @property int      $role_id
+ * @property Carbon   $created_at
+ * @property Carbon   $updated_at
+ *
+ * @method static Builder filter(QueryFilterContract $filters)
+ *
+ */class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable , QueryFilterScope;
+
+    const User = 1;
+    const Consultant = 2;
+    const RoleType = [
+        self::User          => "User",
+        self::Consultant    => "Consultant",
+    ];
+
+    const RoleTypeText = [
+        self::User          => "کاربر",
+        self::Consultant    => "مشاور",
+    ];
 
     /**
      * The attributes that are mass assignable.
@@ -18,10 +47,7 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        'name',
-        'email',
-        'password',
-        'role'
+        'name', 'email', 'password', 'role_id'
     ];
 
     /**
@@ -48,10 +74,10 @@ class User extends Authenticatable
     }
 
     public function appointments() {
-        return $this->hasMany(Appointment::class, 'user_id');
+        return $this->hasMany(Appointment::class, "user_id");
     }
 
     public function consultantAppointments() {
-        return $this->hasMany(Appointment::class, 'consultant_id');
+        return $this->hasMany(Appointment::class, "consultant_id");
     }
 }

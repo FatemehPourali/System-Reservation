@@ -2,17 +2,38 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    public function index() {
+    /**
+     * Create a new controller instance.
+     *
+     * @return void
+     */
+    public function __construct()
+    {
+        $this->middleware('auth');
+    }
+
+    /**
+     * Show the application dashboard.
+     *
+     * @return RedirectResponse|View
+     */
+    public function index(): RedirectResponse|View
+    {
+        $role = auth()->user()->role_id;
+
+        if ($role == User::User) {
+            return redirect()->route('user.dashboard')->with('success' , '.به پنل خوش آمدید');
+        } elseif ($role == User::Consultant) {
+            return redirect()->route('consultant.dashboard')->with('success' , '.به پنل خوش آمدید');
+        }
+
         return view('home');
     }
 
-    public function dashboard() {
-        $user = auth()->user();
-        return view('dashboard', compact('user'));
-    }
 }
